@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.BeanUtils;
@@ -85,7 +86,7 @@ public class AnimalMtbServiceImpl extends CommonUtil implements AnimalMtbService
 
 		AnimalVO vo = null;
 		try {
-			AnimalMtb mtb = animalMtbDao.findByAnimalId(merchantUid, packageUid, animalId.toUpperCase());
+			AnimalMtb mtb = animalMtbDao.findByAnimalId(merchantUid, packageUid, animalId.toUpperCase(Locale.ROOT));
 			if (null != mtb) {
 				vo = new AnimalVO();
 				BeanUtils.copyProperties(mtb, vo);
@@ -124,56 +125,46 @@ public class AnimalMtbServiceImpl extends CommonUtil implements AnimalMtbService
 
 		String methodName = "[" + Thread.currentThread().getStackTrace()[1].getMethodName() + "]";
 		log.info(className + methodName + BEGIN);
-
-		try {
-			log.info(className + "getMerchantUid: " + vo.getMerchantUid());
-			log.info(className + "getPackageUid: " + vo.getPackageUid());
-
-			MerchantMtb merchantMtb = merchantMtbDao.findByUId(vo.getMerchantUid());
-			if (null != merchantMtb) {
-				PackageMtb packageMtb = packageMtbDao.findByUId(vo.getPackageUid());
-				if (null != packageMtb) {
-					AnimalVO animalVO = findByAnimalId(vo.getMerchantUid(), vo.getPackageUid(), vo.getAnimalId());
-					if (null == animalVO) {
-						AnimalMtb mtb = new AnimalMtb();
-						BeanUtils.copyProperties(vo, mtb);
-						mtb.setMerchantMtb(merchantMtb);
-						mtb.setPackageMtb(packageMtb);
-						mtb.setAnimalUid(null);
-						mtb.setAnimalId(vo.getAnimalId().toUpperCase());
-						mtb.setDateOfBirth(!isEmptyOrNull(vo.getDateOfBirth())
-								? getStringToDate(vo.getDateOfBirth(), DATE_FORMAT_YYYY_MM_DD)
-								: null);
-						mtb.setDateOfExpiry(!isEmptyOrNull(vo.getDateOfExpiry())
-								? getStringToDate(vo.getDateOfExpiry(), DATE_FORMAT_YYYY_MM_DD)
-								: null);
-						mtb.setDateOfSale(!isEmptyOrNull(vo.getDateOfSale())
-								? getStringToDate(vo.getDateOfSale(), DATE_FORMAT_YYYY_MM_DD)
-								: null);
-						mtb.setStatus(true);
-						mtb.setLastAction(INSERT); // I-Insert
-						mtb.setCreatedBy(!isEmptyOrNull(vo.getCreatedBy()) ? vo.getCreatedBy() : SYSTEM);
-						mtb.setModifiedBy(!isEmptyOrNull(vo.getModifiedBy()) ? vo.getModifiedBy() : SYSTEM);
-						Timestamp timeStamp = new Timestamp(new Date().getTime());
-						mtb.setCreatedDate(timeStamp);
-						mtb.setModifiedDate(timeStamp);
-						mtb.setAction(EMPTY);
-						mtb.setLogoPath(EMPTY);
-						mtb = animalMtbDao.save(mtb);
-						BeanUtils.copyProperties(mtb, vo);
-					} else {
-						log.info(className + "Animal already exist");
-					}
-				} else {
-					log.info(className + "Package not exist");
-				}
-			} else {
-				log.info(className + "Merchant not exist");
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error(className + methodName + EXCEPTION + e.getMessage());
+		if (vo == null || isEmptyOrNull(vo.getAnimalId()) || isEmptyOrNull(vo.getMerchantUid())
+				|| isEmptyOrNull(vo.getPackageUid())) {
+			throw new IllegalArgumentException("Animal ID, merchant, and package are required.");
 		}
+
+		MerchantMtb merchantMtb = merchantMtbDao.findByUId(vo.getMerchantUid());
+		PackageMtb packageMtb = packageMtbDao.findByUId(vo.getPackageUid());
+		if (merchantMtb == null || packageMtb == null
+				|| !merchantMtbDao.hasActivePackage(vo.getMerchantUid(), vo.getPackageUid())) {
+			throw new IllegalArgumentException("The selected merchant is not subscribed to this package.");
+		}
+		if (findByAnimalId(vo.getMerchantUid(), vo.getPackageUid(), vo.getAnimalId()) != null) {
+			throw new IllegalArgumentException("Animal ID already exists in this package.");
+		}
+
+		AnimalMtb mtb = new AnimalMtb();
+		BeanUtils.copyProperties(vo, mtb);
+		mtb.setMerchantMtb(merchantMtb);
+		mtb.setPackageMtb(packageMtb);
+		mtb.setAnimalUid(null);
+		mtb.setAnimalId(vo.getAnimalId().toUpperCase(Locale.ROOT));
+		mtb.setDateOfBirth(!isEmptyOrNull(vo.getDateOfBirth())
+				? getStringToDate(vo.getDateOfBirth(), DATE_FORMAT_YYYY_MM_DD)
+				: null);
+		mtb.setDateOfExpiry(!isEmptyOrNull(vo.getDateOfExpiry())
+				? getStringToDate(vo.getDateOfExpiry(), DATE_FORMAT_YYYY_MM_DD)
+				: null);
+		mtb.setDateOfSale(!isEmptyOrNull(vo.getDateOfSale())
+				? getStringToDate(vo.getDateOfSale(), DATE_FORMAT_YYYY_MM_DD)
+				: null);
+		mtb.setStatus(true);
+		mtb.setLastAction(INSERT);
+		mtb.setCreatedBy(!isEmptyOrNull(vo.getCreatedBy()) ? vo.getCreatedBy() : SYSTEM);
+		mtb.setModifiedBy(!isEmptyOrNull(vo.getModifiedBy()) ? vo.getModifiedBy() : SYSTEM);
+		Timestamp now = new Timestamp(new Date().getTime());
+		mtb.setCreatedDate(now);
+		mtb.setModifiedDate(now);
+		mtb.setAction(EMPTY);
+		mtb.setLogoPath(EMPTY);
+		BeanUtils.copyProperties(animalMtbDao.save(mtb), vo);
 		log.info(className + methodName + END);
 
 		return vo;
@@ -184,43 +175,55 @@ public class AnimalMtbServiceImpl extends CommonUtil implements AnimalMtbService
 		String methodName = "[" + Thread.currentThread().getStackTrace()[1].getMethodName() + "]";
 		log.info(className + methodName + BEGIN);
 
-		try {
-			AnimalMtb mtb = animalMtbDao.findByUid(animalUid);
-			if (mtb != null) {
-				mtb.setBatchNo(!isEmptyOrNull(vo.getBatchNo()) ? vo.getBatchNo() : mtb.getBatchNo());
-				mtb.setDescription(!isEmptyOrNull(vo.getDescription()) ? vo.getDescription() : mtb.getDescription());
-				mtb.setBreedType(!isEmptyOrNull(vo.getBreedType()) ? vo.getBreedType() : mtb.getBreedType());
-				mtb.setGender(vo.getGender() != null ? vo.getGender() : mtb.getGender());
-				mtb.setColor(!isEmptyOrNull(vo.getColor()) ? vo.getColor() : mtb.getColor());
-				mtb.setParentId(!isEmptyOrNull(vo.getParentId()) ? vo.getParentId() : mtb.getParentId());
-				mtb.setBloodGroup(!isEmptyOrNull(vo.getBloodGroup()) ? vo.getBloodGroup() : mtb.getBloodGroup());
-				mtb.setDateOfBirth(!isEmptyOrNull(vo.getDateOfBirth())
-						? getStringToDate(vo.getDateOfBirth(), DATE_FORMAT_YYYY_MM_DD)
-						: mtb.getDateOfBirth());
-				mtb.setDateOfExpiry(!isEmptyOrNull(vo.getDateOfExpiry())
-						? getStringToDate(vo.getDateOfExpiry(), DATE_FORMAT_YYYY_MM_DD)
-						: mtb.getDateOfExpiry());
-				mtb.setDateOfSale(
-						!isEmptyOrNull(vo.getDateOfSale()) ? getStringToDate(vo.getDateOfSale(), DATE_FORMAT_YYYY_MM_DD)
-								: mtb.getDateOfSale());
-				mtb.setSalePrice(vo.getSalePrice() != null ? vo.getSalePrice() : mtb.getSalePrice());
-				mtb.setLastWeight(vo.getLastWeight() != null ? vo.getLastWeight() : mtb.getLastWeight());
-				mtb.setAction(!isEmptyOrNull(vo.getAction()) ? vo.getAction() : mtb.getAction());
-				mtb.setLogoPath(!isEmptyOrNull(vo.getLogoPath()) ? vo.getLogoPath() : mtb.getLogoPath());
-				mtb.setLogo(vo.getLogo() != null ? vo.getLogo() : mtb.getLogo());
-				mtb.setStatus(vo.getStatus() != null ? vo.getStatus() : mtb.getStatus());
-				mtb.setLastAction(!isEmptyOrNull(vo.getLastAction()) ? vo.getLastAction().toUpperCase() : UPDATE); // U-Update
-				mtb.setRemarks(!isEmptyOrNull(vo.getRemarks()) ? vo.getRemarks() : mtb.getRemarks());
-				mtb.setModifiedBy(!isEmptyOrNull(vo.getModifiedBy()) ? vo.getModifiedBy() : SYSTEM);
-				mtb.setModifiedDate(new Timestamp(new Date().getTime()));
+		AnimalMtb mtb = animalMtbDao.findByUid(animalUid);
+		return updateAnimal(mtb, vo, methodName);
+	}
 
-				mtb = animalMtbDao.save(mtb);
-				BeanUtils.copyProperties(mtb, vo);
-			} else {
-				log.info(className + "Animal not exist");
-			}
-		} catch (Exception e) {
+	@Override
+	public AnimalVO updateByAnimalUid(String merchantUid, String packageUid, String animalUid, AnimalVO vo) {
+		String methodName = "[" + Thread.currentThread().getStackTrace()[1].getMethodName() + "]";
+		log.info(className + methodName + BEGIN);
+
+		AnimalMtb mtb = animalMtbDao.findByAnimalUid(merchantUid, packageUid, animalUid);
+		return updateAnimal(mtb, vo, methodName);
+	}
+
+	private AnimalVO updateAnimal(AnimalMtb mtb, AnimalVO vo, String methodName) {
+		if (mtb == null) {
+			return null;
+		}
+		try {
+			mtb.setBatchNo(!isEmptyOrNull(vo.getBatchNo()) ? vo.getBatchNo() : mtb.getBatchNo());
+			mtb.setDescription(!isEmptyOrNull(vo.getDescription()) ? vo.getDescription() : mtb.getDescription());
+			mtb.setBreedType(!isEmptyOrNull(vo.getBreedType()) ? vo.getBreedType() : mtb.getBreedType());
+			mtb.setGender(vo.getGender() != null ? vo.getGender() : mtb.getGender());
+			mtb.setColor(!isEmptyOrNull(vo.getColor()) ? vo.getColor() : mtb.getColor());
+			mtb.setParentId(!isEmptyOrNull(vo.getParentId()) ? vo.getParentId() : mtb.getParentId());
+			mtb.setBloodGroup(!isEmptyOrNull(vo.getBloodGroup()) ? vo.getBloodGroup() : mtb.getBloodGroup());
+			mtb.setDateOfBirth(!isEmptyOrNull(vo.getDateOfBirth())
+					? getStringToDate(vo.getDateOfBirth(), DATE_FORMAT_YYYY_MM_DD)
+					: mtb.getDateOfBirth());
+			mtb.setDateOfExpiry(!isEmptyOrNull(vo.getDateOfExpiry())
+					? getStringToDate(vo.getDateOfExpiry(), DATE_FORMAT_YYYY_MM_DD)
+					: mtb.getDateOfExpiry());
+			mtb.setDateOfSale(!isEmptyOrNull(vo.getDateOfSale())
+					? getStringToDate(vo.getDateOfSale(), DATE_FORMAT_YYYY_MM_DD)
+					: mtb.getDateOfSale());
+			mtb.setSalePrice(vo.getSalePrice() != null ? vo.getSalePrice() : mtb.getSalePrice());
+			mtb.setLastWeight(vo.getLastWeight() != null ? vo.getLastWeight() : mtb.getLastWeight());
+			mtb.setAction(!isEmptyOrNull(vo.getAction()) ? vo.getAction() : mtb.getAction());
+			mtb.setLogoPath(!isEmptyOrNull(vo.getLogoPath()) ? vo.getLogoPath() : mtb.getLogoPath());
+			mtb.setLogo(vo.getLogo() != null ? vo.getLogo() : mtb.getLogo());
+			mtb.setLastAction(!isEmptyOrNull(vo.getLastAction()) ? vo.getLastAction().toUpperCase() : UPDATE);
+			mtb.setRemarks(!isEmptyOrNull(vo.getRemarks()) ? vo.getRemarks() : mtb.getRemarks());
+			mtb.setModifiedBy(!isEmptyOrNull(vo.getModifiedBy()) ? vo.getModifiedBy() : SYSTEM);
+			mtb.setModifiedDate(new Timestamp(new Date().getTime()));
+
+			mtb = animalMtbDao.save(mtb);
+			BeanUtils.copyProperties(mtb, vo);
+		} catch (RuntimeException e) {
 			log.error(className + methodName + EXCEPTION + e.getMessage());
+			throw e;
 		}
 		log.info(className + methodName + END);
 
@@ -231,6 +234,20 @@ public class AnimalMtbServiceImpl extends CommonUtil implements AnimalMtbService
 	public void deleteByUid(String animalUid) {
 		animalMtbDao.deleteByUid(animalUid);
 
+	}
+
+	@Override
+	public boolean softDeleteByAnimalUid(String merchantUid, String packageUid, String animalUid) {
+		AnimalMtb animal = animalMtbDao.findByAnimalUid(merchantUid, packageUid, animalUid);
+		if (animal == null) {
+			return false;
+		}
+		animal.setStatus(false);
+		animal.setLastAction(DELETE);
+		animal.setModifiedBy(SYSTEM);
+		animal.setModifiedDate(new Timestamp(new Date().getTime()));
+		animalMtbDao.save(animal);
+		return true;
 	}
 
 	@Override

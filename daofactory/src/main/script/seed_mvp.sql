@@ -1,0 +1,10 @@
+SOURCE daofactory/src/main/script/dml/1_merchant_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/2_package_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/3_menu_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/4_sub_menu_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/5_detail_menu_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/6_component_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/7_sub_component_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/8_merchant_package_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/9_package_menu_mtb_dml.sql;
+SOURCE daofactory/src/main/script/dml/10_detail_menu_component_mtb_dml.sql;

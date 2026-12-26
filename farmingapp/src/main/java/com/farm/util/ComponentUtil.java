@@ -19,6 +19,14 @@ import com.farm.mapper.vo.SubMenuVO;
 import jakarta.servlet.http.HttpServletRequest;
 
 public class ComponentUtil {
+
+	private static String escapeHtml(String value) {
+		if (value == null) {
+			return "";
+		}
+		return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+				.replace("'", "&#39;");
+	}
 	
 	private static boolean isEmptyOrNull(String str) {
 		return StringUtils.isBlank(str);
@@ -83,9 +91,9 @@ public class ComponentUtil {
 			
 			sb.append("<div class=\"row py-1\" >");
 			sb.append("<div class=\"col-4\" align=\"right\">");
-			sb.append("<label for=\""+componentVO.getCompId()+"\">"+componentVO.getCompName());
+			sb.append("<label for=\""+escapeHtml(componentVO.getCompId())+"\">"+escapeHtml(componentVO.getCompName()));
 			if (null != componentVO.getRequired() && componentVO.getRequired()) {
-				sb.append("<span class=\"title-tip title-tip-up\" title=\""+componentVO.getToolTip()+"\"><span class=\"required\">*</span></span>");
+				sb.append("<span class=\"title-tip title-tip-up\" title=\""+escapeHtml(componentVO.getToolTip())+"\"><span class=\"required\">*</span></span>");
 			}
 			sb.append("</label>");
 			sb.append("</div>");
@@ -134,8 +142,8 @@ public class ComponentUtil {
 			String compType = componentVO.getCompType();
 			if (compType.equalsIgnoreCase(CommonUtil.BUTTON)) {
 				StringBuilder sb = new StringBuilder();
-				sb.append("<input id=\""+componentVO.getCompId()+"\" type=\""+componentVO.getActionType()+"\" ");
-				sb.append("class=\"btn btn-primary px-1 py-1 fs-6 me-3\" value=\""+componentVO.getCompName()+"\"");
+				sb.append("<input id=\""+escapeHtml(componentVO.getCompId())+"\" type=\""+escapeHtml(componentVO.getActionType())+"\" ");
+				sb.append("class=\"btn btn-primary px-1 py-1 fs-6 me-3\" value=\""+escapeHtml(componentVO.getCompName())+"\"");
 				sb.append("/>");
 				jspTags = sb.toString();
 			}
@@ -147,22 +155,27 @@ public class ComponentUtil {
 
 		StringBuilder sb = new StringBuilder();
 		sb.append("<div class=\"form-group col-md-6\">");
-		sb.append("<textarea id=\""+componentVO.getCompId()+"\" name=\""+componentVO.getCompId()+"\" rows=\""+componentVO.getMinlength()+"\" ");
+		sb.append("<textarea id=\""+escapeHtml(componentVO.getCompId())+"\" name=\""+escapeHtml(componentVO.getCompId())+"\" rows=\"3\" ");
 		sb.append("class=\"form-control col-md-6 \" ");
 		if (!isEmptyOrNull(componentVO.getPlaceHolder())) {
-			sb.append(" placeholder=\"" + componentVO.getCompName() + "\"");
+			sb.append(" placeholder=\"" + escapeHtml(componentVO.getCompName()) + "\"");
 		}
-		
+		if (!isEmptyOrNull(componentVO.getMinlength())) {
+			sb.append(" minlength=\"" + escapeHtml(componentVO.getMinlength()) + "\"");
+		}
 		if (!isEmptyOrNull(componentVO.getMaxlength())) {
-			sb.append(" maxlength=\"" + componentVO.getMaxlength() + "\"");
+			sb.append(" maxlength=\"" + escapeHtml(componentVO.getMaxlength()) + "\"");
 		}
 		if (!isEmptyOrNull(componentVO.getRegex()) && !isEmptyOrNull(componentVO.getHint())) {
-			sb.append(" pattern=\"" + componentVO.getRegex() + "\"");
-			sb.append(" title=\"" + componentVO.getHint() + "\"");
+			sb.append(" pattern=\"" + escapeHtml(componentVO.getRegex()) + "\"");
+			sb.append(" title=\"" + escapeHtml(componentVO.getHint()) + "\"");
+		}
+		if (Boolean.TRUE.equals(componentVO.getRequired())) {
+			sb.append(" required");
 		}
 		sb.append(">");
 		if(!isEmptyOrNull(componentVO.getValue())){
-		sb.append(componentVO.getValue());
+		sb.append(escapeHtml(componentVO.getValue()));
 		}
 		sb.append("</textarea></div>");
 		//System.out.println(sb.toString());
@@ -172,8 +185,8 @@ public class ComponentUtil {
 	public String getHiddenComponent(ComponentVO componentVO) {
 
 		StringBuilder sb = new StringBuilder();
-		sb.append("<input id=\"" + componentVO.getCompId() + "\" name=\"" + componentVO.getCompId() + "\" ");
-		sb.append("type=\"" + componentVO.getCompType() + "\" value=\"" + componentVO.getValue() + "\"  />");
+		sb.append("<input id=\"" + escapeHtml(componentVO.getCompId()) + "\" name=\"" + escapeHtml(componentVO.getCompId()) + "\" ");
+		sb.append("type=\"" + escapeHtml(componentVO.getCompType()) + "\" value=\"" + escapeHtml(componentVO.getValue()) + "\"  />");
 		//System.out.println(sb.toString());
 		return sb.toString();
 	}
@@ -182,23 +195,26 @@ public class ComponentUtil {
 
 		StringBuilder sb = new StringBuilder();
 		sb.append("<div class=\"form-group col-md-6\">");
-		sb.append("<input id=\""+componentVO.getCompId()+"\" name=\""+componentVO.getCompId()+"\" type=\""+componentVO.getCompType()+"\" ");
+		sb.append("<input id=\""+escapeHtml(componentVO.getCompId())+"\" name=\""+escapeHtml(componentVO.getCompId())+"\" type=\""+escapeHtml(componentVO.getCompType())+"\" ");
 		sb.append("class=\"form-control col-md-6 \" ");
 		if (!isEmptyOrNull(componentVO.getPlaceHolder())) {
-			sb.append("placeholder=\"" + componentVO.getCompName() + "\" ");
+			sb.append("placeholder=\"" + escapeHtml(componentVO.getCompName()) + "\" ");
 		}
 		if (!isEmptyOrNull(componentVO.getMinlength())) {
-			sb.append("minlength=\"" + componentVO.getMinlength() + "\" ");
+			sb.append("minlength=\"" + escapeHtml(componentVO.getMinlength()) + "\" ");
 		}
 		if (!isEmptyOrNull(componentVO.getMaxlength())) {
-			sb.append("maxlength=\"" + componentVO.getMaxlength() + "\" ");
+			sb.append("maxlength=\"" + escapeHtml(componentVO.getMaxlength()) + "\" ");
 		}
 		if (!isEmptyOrNull(componentVO.getRegex()) && !isEmptyOrNull(componentVO.getHint())) {
-			sb.append("pattern=\"" + componentVO.getRegex() + "\" ");
-			sb.append("title=\"" + componentVO.getHint() + "\" ");
+			sb.append("pattern=\"" + escapeHtml(componentVO.getRegex()) + "\" ");
+			sb.append("title=\"" + escapeHtml(componentVO.getHint()) + "\" ");
 		}
 		if(!isEmptyOrNull(componentVO.getValue())){
-			sb.append("value=\"" + componentVO.getValue() + "\" ");
+			sb.append("value=\"" + escapeHtml(componentVO.getValue()) + "\" ");
+		}
+		if (Boolean.TRUE.equals(componentVO.getRequired())) {
+			sb.append("required ");
 		}
 		if (null != componentVO.getDisabled() && componentVO.getDisabled()) {
 			sb.append("readonly ");
@@ -212,7 +228,11 @@ public class ComponentUtil {
 
 		StringBuilder sb = new StringBuilder();
 		sb.append("<div class=\"form-group col-md-6\">");
-		sb.append("<select id=\""+componentVO.getCompId()+"\" name=\""+componentVO.getCompId()+"\" class=\"form-select\">");
+		sb.append("<select id=\""+escapeHtml(componentVO.getCompId())+"\" name=\""+escapeHtml(componentVO.getCompId())+"\" class=\"form-select\"");
+		if (Boolean.TRUE.equals(componentVO.getRequired())) {
+			sb.append(" required");
+		}
+		sb.append(">");
 		List<SubComponentVO> subComponentVOs = componentVO.getSubComponentVOs();
 
 		if (subComponentVOs != null && !subComponentVOs.isEmpty()) {
@@ -221,7 +241,8 @@ public class ComponentUtil {
 				String value = !CommonUtil.isEmptyOrNull(componentVO.getValue()) ? componentVO.getValue() : "";
 				String selected = subCompId.equals(value) ? " selected " : "";
 				String disabled = subComponentVO.getDisabled() != null && subComponentVO.getDisabled() ? " readonly " : "";
-				sb.append("<option value=\"" + subCompId + "\" " + selected + disabled + " >" + subComponentVO.getSubCompName() + "</option>");
+				sb.append("<option value=\"" + escapeHtml(subCompId) + "\" " + selected + disabled + " >"
+						+ escapeHtml(subComponentVO.getSubCompName()) + "</option>");
 			}
 			sb.append("</select></div>");
 		}
@@ -240,19 +261,22 @@ public class ComponentUtil {
 		
 		StringBuilder sb = new StringBuilder();
 		sb.append("<div class=\"form-group col-md-6\">");
-		sb.append("<input id=\""+componentVO.getCompId()+"\" name=\""+componentVO.getCompId()+"\" type=\""+componentVO.getCompType()+"\" ");
+		sb.append("<input id=\""+escapeHtml(componentVO.getCompId())+"\" name=\""+escapeHtml(componentVO.getCompId())+"\" type=\""+escapeHtml(componentVO.getCompType())+"\" ");
 		sb.append(" class=\"form-control col-md-6\"");
 		if (!isEmptyOrNull(componentVO.getPlaceHolder())) {
-			sb.append(" placeholder=\"" + componentVO.getCompName() + "\"");
+			sb.append(" placeholder=\"" + escapeHtml(componentVO.getCompName()) + "\"");
 		}
 		if (!isEmptyOrNull(componentVO.getRegex())) {
-			sb.append(" pattern=\"" + componentVO.getRegex() + "\"");
+			sb.append(" pattern=\"" + escapeHtml(componentVO.getRegex()) + "\"");
 		}
 		if (!isEmptyOrNull(componentVO.getHint())) {
-			sb.append(" title=\"" + componentVO.getHint() + "\"");
+			sb.append(" title=\"" + escapeHtml(componentVO.getHint()) + "\"");
 		}
 		if(!isEmptyOrNull(componentVO.getValue())){
-		sb.append(" value=\"" + componentVO.getValue() + "\"");
+		sb.append(" value=\"" + escapeHtml(componentVO.getValue()) + "\"");
+		}
+		if (Boolean.TRUE.equals(componentVO.getRequired())) {
+			sb.append(" required");
 		}
 		sb.append("/></div>");
 		//System.out.println(sb.toString());
@@ -309,7 +333,10 @@ public class ComponentUtil {
 		List<SubComponentVO> subComponentVOs = componentVO.getSubComponentVOs();
 		System.out.println("componentVO.Action:++++ "+action);
 		componentVO.setAction(action);
-		String secretKey = "123456789";
+		Object configuredSecretKey = req.getServletContext().getAttribute("farm.secret.key");
+		if (!(configuredSecretKey instanceof String secretKey) || isEmptyOrNull(secretKey)) {
+			throw new IllegalStateException("FARM_SECRET_KEY must be configured before rendering animal actions.");
+		}
 		if (subComponentVOs != null && !subComponentVOs.isEmpty()) {
 			for (SubComponentVO subComponentVO : subComponentVOs) {
 				
@@ -364,8 +391,8 @@ public class ComponentUtil {
 			} else if (!componentVO.getCompType().equalsIgnoreCase(CommonUtil.BUTTON)) {
 				StringBuilder sb = new StringBuilder();
 				sb.append("<tr><td width = 40%>");
-				sb.append(componentVO.getCompName());
-				sb.append("</td><td>" + componentVO.getValue() + "</td></tr>");
+				sb.append(escapeHtml(componentVO.getCompName()));
+				sb.append("</td><td>" + escapeHtml(componentVO.getValue()) + "</td></tr>");
 				//System.out.println(sb.toString());
 				jspTags = sb.toString();
 			}

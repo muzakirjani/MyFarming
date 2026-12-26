@@ -17,6 +17,9 @@ public interface AnimalMtbRepository extends JpaRepository<AnimalMtb, String>, J
 	public Optional<AnimalMtb> findByMerchantMtbMerchantUidAndPackageMtbPackageUidAndAnimalUid(String merchantUid, String packageUid,
 			String animalUid);
 
+	public Optional<AnimalMtb> findByMerchantMtbMerchantUidAndPackageMtbPackageUidAndAnimalUidAndStatusTrue(String merchantUid,
+			String packageUid, String animalUid);
+
 	public List<AnimalMtb> findAnimalMtbsByMerchantMtbMerchantUidAndPackageMtbPackageUidOrderByModifiedDateDesc(String merchantUid,
 			String packageUid);
 

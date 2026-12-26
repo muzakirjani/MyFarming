@@ -67,7 +67,7 @@
 					<!-- SUMMARY start -->
 					<c:forEach items="${subMenuVO.detailMenuVOs}" var="detailMenuVO">
 						<c:choose>
-							<c:when test="${detailMenuVO.priority==1}">
+							<c:when test="${detailMenuVO.priority==4}">
 								<!-- BANNER start -->
 								<div id="banner" style="display: block";>
 									<c:if test="${not empty SESSION_MENU_BANNERS}">
@@ -106,7 +106,7 @@
 								</div>
 								<!-- BANNER end -->
 							</c:when>
-							<c:when test="${detailMenuVO.priority==2}">
+							<c:when test="${detailMenuVO.priority==1}">
 								<!-- SEARCH_FORM start -->
 								<div id="customSearch" style="display: none";>
 									<div class="container-fluid px-1">
@@ -142,7 +142,7 @@
 								</div>
 								<!-- SEARCH_FORM end -->
 							</c:when>
-							<c:when test="${detailMenuVO.priority==3}">
+							<c:when test="${detailMenuVO.priority==2}">
 								<!-- SEARCH_NOTE start -->
 								<div id="searchNote" style="display: none";>
 									<div class="container-fluid px-1">
@@ -170,7 +170,7 @@
 								<!-- SEARCH_NOTE end -->
 							</c:when>
 
-							<c:when test="${detailMenuVO.priority==4}">
+							<c:when test="${detailMenuVO.priority==3}">
 								<!-- LIST start -->
 								<div id="content-container"
 									class="container-fluid px-1">
@@ -191,29 +191,44 @@
 													</div>
 												</div>
 												<div class="col-12">
-													<c:if test="${not empty SESSION_ANIMAL_LIST}">
-														<c:forEach items="${SESSION_ANIMAL_LIST}" var="entry">
-															<div id="content-container" class="container-fluid px-1">
-																<div class="grid-card">
-																	<div class="row">
-																		<div class="col-md-4">
-																			<img src="https://mdbcdn.b-cdn.net/img/new/slides/041.webp" style="height:100px; width:100px;"/>
-																		</div>
-																		<div class="col-md-8">
-																			<div class="card-body">
-																				<h5 class="card-title">Card title</h5>
-																				<p class="card-text">This is a wider card</p>
-																				<p class="card-text">
-																					<small class="text-muted">Last updated 3
-																						mins ago</small>
-																				</p>
-																			</div>
-																		</div>
-																	</div>
-																</div>
+													<c:choose>
+														<c:when test="${not empty SESSION_ANIMAL_LIST}">
+															<div class="table-responsive">
+																<table class="table table-striped table-bordered table-sm align-middle">
+																	<thead>
+																		<tr>
+																			<c:forEach items="${detailMenuVO.componentVOs}" var="componentVO">
+																				<c:if test="${componentVO.compType=='list'}">
+																					<th scope="col"><c:out value="${componentVO.compName}" /></th>
+																				</c:if>
+																			</c:forEach>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<c:forEach items="${SESSION_ANIMAL_LIST}" var="entry">
+																			<tr>
+																				<c:forEach items="${detailMenuVO.componentVOs}" var="componentVO">
+																					<c:if test="${componentVO.compType=='list'}">
+																						<c:choose>
+																							<c:when test="${componentVO.compId=='threeDots'}">
+																								<td class="text-end">${compUtil.getThreeDotComponent(componentVO, pageContext.request.request, entry['action'])}</td>
+																							</c:when>
+																							<c:otherwise>
+																								<td><c:out value="${entry[componentVO.compId]}" /></td>
+																							</c:otherwise>
+																						</c:choose>
+																					</c:if>
+																				</c:forEach>
+																			</tr>
+																		</c:forEach>
+																	</tbody>
+																</table>
 															</div>
-														</c:forEach>
-													</c:if>
+														</c:when>
+														<c:otherwise>
+															<p class="text-muted text-center py-4">No animals found. Use Add New to register the first animal.</p>
+														</c:otherwise>
+													</c:choose>
 												</div>
 											</c:if>
 										</div>

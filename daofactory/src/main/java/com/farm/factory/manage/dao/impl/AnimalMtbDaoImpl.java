@@ -41,7 +41,9 @@ public class AnimalMtbDaoImpl implements AnimalMtbDao {
 
 	@Override
 	public AnimalMtb findByAnimalUid(String merchantUid, String packageUid, String animalUid) {
-		Optional<AnimalMtb> optional = repository.findByMerchantMtbMerchantUidAndPackageMtbPackageUidAndAnimalUid(merchantUid, packageUid, animalUid);
+		Optional<AnimalMtb> optional = repository
+				.findByMerchantMtbMerchantUidAndPackageMtbPackageUidAndAnimalUidAndStatusTrue(merchantUid, packageUid,
+						animalUid);
 		return optional.isPresent() ? optional.get() : null;
 	}
 

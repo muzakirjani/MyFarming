@@ -19,7 +19,11 @@ public interface AnimalMtbService extends CommonContants {
 
 	public AnimalVO updateByUid(String animalUid, AnimalVO vo);
 
+	public AnimalVO updateByAnimalUid(String merchantUid, String packageUid, String animalUid, AnimalVO vo);
+
 	public void deleteByUid(String animalUid);
+
+	public boolean softDeleteByAnimalUid(String merchantUid, String packageUid, String animalUid);
 
 	public List<AnimalVO> findAllByMerchantUidAndPackageUid(String merchantUid, String packageUid);
 

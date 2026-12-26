@@ -10,6 +10,8 @@ public interface MerchantMtbDao {
 
 	public MerchantMtb findByUId(String uid);
 
+	public boolean hasActivePackage(String merchantUid, String packageUid);
+
 	public MerchantMtb findByMerchantId(String mid);
 
 	public MerchantMtb save(MerchantMtb mtb);

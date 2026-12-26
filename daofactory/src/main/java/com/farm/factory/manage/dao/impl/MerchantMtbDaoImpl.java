@@ -27,6 +27,11 @@ public class MerchantMtbDaoImpl implements MerchantMtbDao {
 	}
 
 	@Override
+	public boolean hasActivePackage(String merchantUid, String packageUid) {
+		return repository.existsByMerchantUidAndPackageMtbsPackageUidAndStatusTrue(merchantUid, packageUid);
+	}
+
+	@Override
 	public MerchantMtb findByMerchantId(String mid) {
 		Optional<MerchantMtb> optional = repository.findByMerchantId(mid);
 		return optional.isPresent() ? optional.get() : null;

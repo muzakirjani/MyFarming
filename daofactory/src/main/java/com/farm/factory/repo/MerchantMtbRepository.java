@@ -15,4 +15,6 @@ public interface MerchantMtbRepository extends JpaRepository<MerchantMtb, String
 	public Optional<MerchantMtb> findByMerchantId(String merchantId);
 
 	public List<MerchantMtb> findMerchantMtbsByPackageMtbsPackageUid(String packageUid);
+
+	public boolean existsByMerchantUidAndPackageMtbsPackageUidAndStatusTrue(String merchantUid, String packageUid);
 }
